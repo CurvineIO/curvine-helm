@@ -8,8 +8,17 @@ metadata:
     {{- include "curvine.transferLabels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.transfer.replicas }}
-  {{- if not .Values.transfer.storeUrl }}
-  # SQLite uses one ReadWriteOnce PVC, so terminate the old Pod before replacement.
+  {{- $recreate := not .Values.transfer.storeUrl }}
+  {{- if .Values.configOverrides.transfer }}
+    {{- $gac := index .Values.configOverrides.transfer "global_adaptive_concurrency" | default dict }}
+    {{- if and $gac (index $gac "enabled" | default false) }}
+      {{- $recreate = true }}
+    {{- end }}
+  {{- end }}
+  {{- if $recreate }}
+  # SQLite uses one ReadWriteOnce PVC, and a cluster-wide adaptive budget may
+  # only be owned by one transfer service; never run two of them during a
+  # rollout.
   strategy:
     type: Recreate
   {{- end }}

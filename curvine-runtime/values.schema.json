@@ -104,6 +104,19 @@
             },
             "journal": {
               "$ref": "#/definitions/storageDir"
+            },
+            "logs": {
+              "type": "object",
+              "properties": {
+                "hostPath": {
+                  "type": "string"
+                },
+                "keep": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "additionalProperties": true
             }
           },
           "additionalProperties": true

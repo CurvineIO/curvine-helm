@@ -62,7 +62,7 @@ The chart also includes `values.schema.json` so invalid values can be rejected b
 ### From The Public Helm Repository
 
 ```bash
-helm repo add curvineio https://curvineio.github.io/curvine-doc/helm-charts
+helm repo add curvineio https://curvineio.github.io/helm-charts
 helm repo update
 
 helm upgrade --install curvine curvineio/curvine \
@@ -357,4 +357,4 @@ kubectl get events -n curvine --sort-by='.lastTimestamp'
 ## Support
 
 - Curvine project: https://github.com/CurvineIO/curvine
-- Helm repo index: https://curvineio.github.io/curvine-doc/helm-charts/index.yaml
+- Helm repo index: https://curvineio.github.io/helm-charts/index.yaml

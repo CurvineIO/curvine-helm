@@ -39,7 +39,7 @@ The chart includes `values.schema.json` so invalid values can be rejected before
 ### From The Public Helm Repository
 
 ```bash
-helm repo add curvineio https://curvineio.github.io/curvine-doc/helm-charts
+helm repo add curvineio https://curvineio.github.io/helm-charts
 helm repo update
 
 helm upgrade --install curvine-csi curvineio/curvine-csi \
@@ -176,4 +176,4 @@ Delete the namespace only if no other resources still depend on it.
 ## Support
 
 - Curvine project: https://github.com/CurvineIO/curvine
-- Helm repo index: https://curvineio.github.io/curvine-doc/helm-charts/index.yaml
+- Helm repo index: https://curvineio.github.io/helm-charts/index.yaml

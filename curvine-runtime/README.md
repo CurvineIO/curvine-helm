@@ -182,7 +182,7 @@ it explicitly only when discarding the Transfer metadata.
 ```yaml
 transfer:
   enabled: true
-  storeUrl: "mysql://<user>:<password>@mysql.example:3306/curvine_transfer"
+  storeUrl: "mysql://<your-user>:<your-password>@mysql.example:3306/curvine_transfer"
   replicas: 2
 ```
 

@@ -18,7 +18,23 @@ csiDriver:
 controller:
   name: curvine-csi-controller
   replicas: 1
+  # Opt-in leader election for multi-replica controller deployments. Requires
+  # the coordination.k8s.io/leases rule in the controller ClusterRole.
+  leaderElection: false
+  podDisruptionBudget:
+    minAvailable: 1
+  # Spread replicas across nodes when possible; ScheduleAnyway keeps
+  # single-node clusters schedulable.
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: ScheduleAnyway
+      labelSelector:
+        matchLabels:
+          app: curvine-csi-controller
   priorityClassName: system-cluster-critical
+  # Controller must stay embedded and never inherit node.mountMode.
+  mountMode: embedded
 
   # Controller container settings
   container:
@@ -60,12 +76,6 @@ controller:
         - --timeout=60s
         - --v=5
 
-    attacher:
-      image: registry.k8s.io/sig-storage/csi-attacher:v4.5.0
-      args:
-        - --csi-address=$(ADDRESS)
-        - --v=5
-
     livenessProbe:
       image: registry.k8s.io/sig-storage/livenessprobe:v2.11.0
       args:
@@ -85,13 +95,21 @@ node:
   priorityClassName: system-node-critical
   dnsPolicy: ClusterFirstWithHostNet
   fuseDebugEnabled: false
+  # Optional reconciler timing overrides. Empty values keep CSI defaults (30s, 2).
+  reconcileInterval: ""
+  reconcileGraceRuns: ""
+  # Optional FUSE health check interval override. Empty keeps CSI default (30s).
+  healthCheckInterval: ""
 
   # Mount mode configuration
-  # - "embedded": FUSE runs in CSI container (default)
-  # - "standalone": FUSE runs in independent standalone pod (optional, for isolation)
+  # - "embedded": FUSE runs in CSI container (default, recommended)
+  # - "standalone": legacy compatibility mode; deprecated for new deployments
   mountMode: embedded
+  # Must be absolute and visible inside the node plugin container.
+  fuseStagingBaseDir: /var/lib/kubelet/plugins/kubernetes.io/csi/curvine
+  standaloneHostMountBaseDir: /var/lib/kubelet/plugins/curvine
   
-  # Standalone pod configuration
+  # Legacy standalone pod configuration (deprecated; ignored in embedded mode)
   standalone:
     # Image for standalone pod (defaults to main CSI image if not set)
     image: ""
@@ -128,7 +146,6 @@ node:
     # Ports
     ports:
       healthz: 9909
-      metrics: 9002
 
     # Security context
     securityContext:
@@ -141,7 +158,7 @@ node:
           command:
             - /bin/sh
             - -c
-            - rm /csi/csi.sock
+            - rm -f /csi/csi.sock
 
     # Resource limits for embedded mode (when mountMode is "embedded")
     resources:

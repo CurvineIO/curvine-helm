@@ -1,0 +1,16 @@
+{{- $pdb := .Values.controller.podDisruptionBudget | default dict }}
+{{- if gt (int .Values.controller.replicas) 1 }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .Values.controller.name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "curvine-csi.labels" . | nindent 4 }}
+    app.kubernetes.io/component: controller
+spec:
+  minAvailable: {{ if hasKey $pdb "minAvailable" }}{{ $pdb.minAvailable }}{{ else }}1{{ end }}
+  selector:
+    matchLabels:
+      app: curvine-csi-controller
+{{- end }}

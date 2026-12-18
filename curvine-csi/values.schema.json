@@ -51,6 +51,30 @@
           "type": "integer",
           "minimum": 1
         },
+        "leaderElection": {
+          "type": "boolean",
+          "description": "Opt-in leader election for multi-replica controller deployments."
+        },
+        "mountMode": {
+          "type": "string",
+          "enum": [
+            "embedded"
+          ],
+          "description": "Controller must run in embedded mode."
+        },
+        "podDisruptionBudget": {
+          "type": "object",
+          "properties": {
+            "minAvailable": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": true
+        },
+        "topologySpreadConstraints": {
+          "type": "array"
+        },
         "priorityClassName": {
           "type": "string"
         },
@@ -89,6 +113,32 @@
             "standalone",
             "embedded"
           ]
+        },
+        "fuseStagingBaseDir": {
+          "type": "string",
+          "pattern": "^/",
+          "description": "Absolute base directory for embedded per-mount FUSE staging."
+        },
+        "standaloneHostMountBaseDir": {
+          "type": "string",
+          "pattern": "^/",
+          "description": "Absolute base directory for legacy standalone mount pods."
+        },
+        "reconcileInterval": {
+          "type": "string",
+          "description": "Optional reconciler interval override; empty keeps the CSI default."
+        },
+        "reconcileGraceRuns": {
+          "type": [
+            "string",
+            "integer"
+          ],
+          "minimum": 1,
+          "description": "Optional reconciler grace runs override; empty keeps the CSI default."
+        },
+        "healthCheckInterval": {
+          "type": "string",
+          "description": "Optional FUSE health check interval override; empty keeps the CSI default."
         },
         "standalone": {
           "type": "object",

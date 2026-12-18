@@ -47,11 +47,27 @@ spec:
             - name: FUSE_DEBUG_ENABLED
               value: "true"
             {{- end }}
+            {{- if .Values.node.reconcileInterval }}
+            - name: RECONCILE_INTERVAL
+              value: {{ .Values.node.reconcileInterval | quote }}
+            {{- end }}
+            {{- if .Values.node.reconcileGraceRuns }}
+            - name: RECONCILE_GRACE_RUNS
+              value: {{ .Values.node.reconcileGraceRuns | quote }}
+            {{- end }}
+            {{- if .Values.node.healthCheckInterval }}
+            - name: HEALTH_CHECK_INTERVAL
+              value: {{ .Values.node.healthCheckInterval | quote }}
+            {{- end }}
             # Mount mode configuration
-            # - "embedded": FUSE runs in CSI container (default)
-            # - "standalone": FUSE runs in independent standalone pod (optional, for isolation)
+            # - "embedded": FUSE runs in CSI container (default, recommended)
+            # - "standalone": legacy compatibility mode; deprecated for new deployments
             - name: MOUNT_MODE
               value: {{ .Values.node.mountMode | quote }}
+            - name: FUSE_STAGING_BASE_DIR
+              value: {{ .Values.node.fuseStagingBaseDir | quote }}
+            - name: STANDALONE_HOST_MOUNT_BASE_DIR
+              value: {{ .Values.node.standaloneHostMountBaseDir | quote }}
             {{- if eq .Values.node.mountMode "standalone" }}
             # Standalone pod configuration
             - name: STANDALONE_IMAGE
@@ -85,9 +101,6 @@ spec:
           ports:
             - containerPort: {{ .Values.node.container.ports.healthz }}
               name: healthz
-              protocol: TCP
-            - containerPort: {{ .Values.node.container.ports.metrics }}
-              name: metrics
               protocol: TCP
           securityContext:
             {{- toYaml .Values.node.container.securityContext | nindent 12 }}

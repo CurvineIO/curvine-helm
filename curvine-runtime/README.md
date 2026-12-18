@@ -62,7 +62,7 @@ The chart also includes `values.schema.json` so invalid values can be rejected b
 ### From The Public Helm Repository
 
 ```bash
-helm repo add curvineio https://curvineio.github.io/curvine-doc/helm-charts
+helm repo add curvineio https://curvineio.github.io/helm-charts
 helm repo update
 
 helm upgrade --install curvine curvineio/curvine \
@@ -182,7 +182,7 @@ it explicitly only when discarding the Transfer metadata.
 ```yaml
 transfer:
   enabled: true
-  storeUrl: "mysql://<user>:<password>@mysql.example:3306/curvine_transfer"
+  storeUrl: "mysql://<your-user>:<your-password>@mysql.example:3306/curvine_transfer"
   replicas: 2
 ```
 
@@ -357,4 +357,4 @@ kubectl get events -n curvine --sort-by='.lastTimestamp'
 ## Support
 
 - Curvine project: https://github.com/CurvineIO/curvine
-- Helm repo index: https://curvineio.github.io/curvine-doc/helm-charts/index.yaml
+- Helm repo index: https://curvineio.github.io/helm-charts/index.yaml

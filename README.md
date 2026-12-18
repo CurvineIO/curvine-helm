@@ -9,7 +9,7 @@ Source repository for the Curvine Helm charts.
 Public index:
 
 ```bash
-helm repo add curvineio https://curvineio.github.io/curvine-doc/helm-charts
+helm repo add curvineio https://curvineio.github.io/helm-charts
 helm repo update
 ```
 
@@ -66,8 +66,8 @@ curvine-helm/
 
 - This repository stores chart source code only.
 - Chart packages are published to GitHub Releases.
-- The public Helm index is served from `curvine-doc`.
-- End users should install from `https://curvineio.github.io/curvine-doc/helm-charts`.
+- The public Helm index is served from GitHub Pages.
+- End users should install from `https://curvineio.github.io/helm-charts`.
 
 ## Versioning Model
 
@@ -156,7 +156,7 @@ version is fixed at `0.0.0-dev` so it does not collide with versioned releases.
 #    rendered image: ghcr.io/curvineio/curvine:v0.3.0
 
 # 3. Install from the public Helm repository
-helm repo add curvineio https://curvineio.github.io/curvine-doc/helm-charts
+helm repo add curvineio https://curvineio.github.io/helm-charts
 helm repo update
 helm upgrade --install curvine curvineio/curvine --version 0.3.0 -n curvine --create-namespace
 ```

@@ -8,6 +8,11 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   replicas: {{ .Values.controller.replicas }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels:
       app: curvine-csi-controller
@@ -19,6 +24,10 @@ spec:
     spec:
       priorityClassName: {{ .Values.controller.priorityClassName }}
       serviceAccountName: {{ include "curvine-csi.controllerServiceAccountName" . }}
+      {{- with .Values.controller.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       {{- with .Values.controller.tolerations }}
       tolerations:
         {{- toYaml . | nindent 8 }}
@@ -44,7 +53,7 @@ spec:
                 fieldRef:
                   fieldPath: metadata.namespace
             - name: MOUNT_MODE
-              value: {{ .Values.node.mountMode | quote }}
+              value: {{ .Values.controller.mountMode | default "embedded" | quote }}
             - name: STANDALONE_IMAGE
               value: {{ include "curvine-csi.standaloneImage" . | quote }}
             - name: STANDALONE_SERVICE_ACCOUNT
@@ -72,21 +81,17 @@ spec:
             {{- range .Values.controller.sidecars.provisioner.args }}
             - {{ . }}
             {{- end }}
-          env:
-            - name: ADDRESS
-              value: /csi/csi.sock
-          volumeMounts:
-            - mountPath: /csi
-              name: socket-dir
-        - name: csi-attacher
-          image: {{ .Values.controller.sidecars.attacher.image }}
-          args:
-            {{- range .Values.controller.sidecars.attacher.args }}
-            - {{ . }}
+            {{- if .Values.controller.leaderElection }}
+            - --leader-election=true
+            - --leader-election-namespace=$(NAMESPACE)
             {{- end }}
           env:
             - name: ADDRESS
               value: /csi/csi.sock
+            - name: NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
           volumeMounts:
             - mountPath: /csi
               name: socket-dir

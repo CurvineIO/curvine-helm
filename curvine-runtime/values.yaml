@@ -91,15 +91,23 @@ master:
       size: "10Gi"
       hostPath: ""
       mountPath: "/opt/curvine/data/journal"
-  
+
+    logs:
+      # entrypoint.sh pipes the server output through `tee master.out`, which
+      # truncates the file on every start. An empty hostPath keeps it in the
+      # container layer (lost with the pod); set a hostPath to keep the
+      # previous runs as master.out.<UTC start time>.
+      hostPath: ""
+      keep: 5
+
   # Resource requests and limits
   resources:
     requests:
-      cpu: "500m"
-      memory: "1Gi"
+      cpu: "4"
+      memory: "16Gi"
     limits:
-      cpu: "1000m"
-      memory: "2Gi"
+      cpu: "8"
+      memory: "48Gi"
   
   # Node selector
   nodeSelector: {}
@@ -206,11 +214,11 @@ worker:
   # Resource requests and limits
   resources:
     requests:
-      cpu: "500m"
-      memory: "1Gi"
+      cpu: "8"
+      memory: "16Gi"
     limits:
-      cpu: "1000m"
-      memory: "2Gi"
+      cpu: "16"
+      memory: "32Gi"
   
   # Node selector
   nodeSelector: {}

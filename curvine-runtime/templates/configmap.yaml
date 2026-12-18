@@ -160,6 +160,14 @@ data:
     {{- if has $key $managedTransferKeys }}
     {{- fail (printf "configOverrides.transfer.%s is managed by the transfer section" $key) }}
     {{- end }}
+    {{- if ne $key "global_adaptive_concurrency" }}
+    {{ $key }} = {{ toJson $value }}
+    {{- end }}
+    {{- end }}
+    {{- end }}
+    {{- with .Values.configOverrides.transfer.global_adaptive_concurrency }}
+    [transfer.global_adaptive_concurrency]
+    {{- range $key, $value := . }}
     {{ $key }} = {{ toJson $value }}
     {{- end }}
     {{- end }}

@@ -57,11 +57,32 @@ spec:
         - name: master
           image: {{ include "curvine.image" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- if .Values.master.storage.logs.hostPath }}
+          # entrypoint.sh pipes the server output through `tee master.out`,
+          # which truncates the file on every start: keep the previous runs.
+          command:
+            - /bin/bash
+            - -c
+            - |
+              set -eu
+              d="${CURVINE_LOG_DIR}"
+              mkdir -p "$d"
+              if [ -s "$d/master.out" ]; then
+                mv "$d/master.out" "$d/master.out.$(date -u +%Y%m%dT%H%M%SZ)"
+              fi
+              n=0
+              for f in $(ls -1t "$d"/master.out.2* 2>/dev/null); do
+                n=$((n + 1))
+                if [ "$n" -gt {{ int (.Values.master.storage.logs.keep | default 5) }} ]; then rm -f -- "$f"; fi
+              done
+              exec /entrypoint.sh master start
+          {{- else }}
           command:
             - /entrypoint.sh
           args:
             - master
             - start
+          {{- end }}
           env:
             - name: APP_HOME
               value: {{ include "curvine.appHome" . | quote }}
@@ -87,6 +108,10 @@ spec:
               value: {{ .Values.global.clusterDomain | quote }}
             - name: CURVINE_MASTER_HOSTNAME
               value: "$(POD_NAME).{{ include "curvine.masterServiceName" . }}.{{ .Release.Namespace }}.svc.{{ .Values.global.clusterDomain }}"
+            {{- if .Values.master.storage.logs.hostPath }}
+            - name: CURVINE_LOG_DIR
+              value: {{ .Values.config.log.logDir | quote }}
+            {{- end }}
             {{- with .Values.master.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
@@ -154,7 +179,13 @@ spec:
           configMap:
             name: {{ include "curvine.fullname" . }}-config
         - name: logs
+          {{- if .Values.master.storage.logs.hostPath }}
+          hostPath:
+            path: {{ .Values.master.storage.logs.hostPath | quote }}
+            type: DirectoryOrCreate
+          {{- else }}
           emptyDir: {}
+          {{- end }}
         {{- if .Values.master.storage.meta.hostPath }}
         - name: meta
           hostPath:
